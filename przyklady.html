@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Diagram Sankeya — przykłady topologii</title>
+  <style>
+    :root {
+      font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: #1b3938;
+      background: #eff4f2; font-synthesis: none; line-height: 1.5;
+      --ink: #163b39; --muted: #4d6563; --line: #ccdbd8; --teal: #08615b;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(1200px, 100%); margin: 0 auto; padding: clamp(16px, 4vw, 46px) clamp(12px, 3vw, 32px) 48px; }
+    header { border-top: 4px solid var(--teal); padding: 21px 0 22px; }
+    h1 { font: 500 clamp(36px, 5.4vw, 62px)/1.05 Georgia, serif; letter-spacing: -.047em; margin: 0; color: var(--ink); }
+    header p { margin: 10px 0 0; font-size: 16px; color: var(--muted); max-width: 70ch; }
+    .panel, details { background: #fff; border: 1px solid var(--line); border-radius: 13px; overflow: hidden; }
+    .bar { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 21px; border-bottom: 1px solid var(--line); }
+    .select-group { display: grid; gap: 4px; }
+    label, .caption { font-size: 13px; font-weight: 600; color: var(--muted); }
+    button, select, textarea { font: inherit; color: var(--ink); }
+    button, select { border: 1px solid #afc4bf; background: #fff; border-radius: 7px; min-height: 42px; font-size: 14px; font-weight: 600; }
+    button { cursor: pointer; padding: 0 13px; }
+    select { padding: 0 10px; max-width: 100%; cursor: pointer; }
+    button:hover:not(:disabled), select:hover { background: #ecf5f2; }
+    button:disabled { opacity: .48; cursor: default; }
+    button:focus-visible, select:focus-visible, .scroll:focus-visible, summary:focus-visible, textarea:focus-visible { outline: 3px solid #378bbb; outline-offset: 2px; }
+    .primary { background: var(--teal); color: #fff; border-color: var(--teal); min-width: 103px; }
+    .primary:hover:not(:disabled) { background: #104b47; }
+    .controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .chart-heading { padding: 16px 21px 0; display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+    h2 { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: -.022em; }
+    .state { font-size: 13px; color: var(--muted); }
+    .scroll { overflow-x: auto; scrollbar-color: #b0c4be #fff; }
+    .plot { min-width: 760px; }
+    .chart-note { margin: 0; padding: 8px 21px 15px; font-size: 13px; color: var(--muted); }
+    .mobile { display: none; }
+    .metrics { margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr 1.25fr; border-top: 1px solid var(--line); background: #f7faf8; }
+    .metrics div { padding: 12px 21px; min-width: 0; }
+    .metrics div + div { border-left: 1px solid var(--line); }
+    dt { font-size: 13px; color: var(--muted); }
+    dd { margin: 3px 0 0; font-variant-numeric: tabular-nums; font-size: 17px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+    details { margin-top: 16px; }
+    summary { cursor: pointer; font-weight: 600; padding: 13px 20px; }
+    .editor { border-top: 1px solid var(--line); padding: 15px 20px; }
+    .editor p { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+    textarea { display: block; width: 100%; min-height: 240px; resize: vertical; border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; background: #f6f9f8; font: 14px/1.4 Consolas, "Liberation Mono", monospace; }
+    .editor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 0; }
+    .editor .error { margin: 0; color: #852c27; overflow-wrap: anywhere; }
+    .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+    @media (max-width: 720px) {
+      .mobile { display: inline; }
+      .bar,.chart-heading,.editor { padding-left: 13px; padding-right: 13px; }
+      .bar { gap: 10px 14px; }
+      .select-group { max-width: 100%; }
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .metrics div { padding: 10px 13px; }
+      .metrics div:last-child { grid-column: 1 / -1; border-left: none; border-top: 1px solid var(--line); }
+      .chart-note { padding-left: 13px; padding-right: 13px; }
+      button, select { min-height: 44px; }
+    }
+  </style>
+  <script defer src="sankey.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Diagram Sankeya</h1>
+    <p>Wybierz sieć i prześledź kolejne przekazania. Możesz też wkleić własną definicję węzłów i połączeń.</p>
+  </header>
+  <section class="panel" aria-label="Przykłady topologii">
+    <div class="bar">
+      <div class="select-group">
+        <label for="topology">Topologia</label>
+        <select id="topology">
+          <option value="agents">Analiza dokumentów</option>
+          <option value="orders">Realizacja zamówień</option>
+          <option value="inspection">Kontrola jakości</option>
+        </select>
+      </div>
+      <div class="controls" role="group" aria-label="Sterowanie symulacją">
+        <button class="primary" id="play" type="button">Uruchom</button>
+        <button id="step" type="button">Jeden krok</button>
+        <button id="restart" type="button">Przywróć początek</button>
+      </div>
+    </div>
+    <div class="chart-heading"><h2 id="chart-title">Analiza dokumentów</h2><span id="state" class="state" role="status"></span></div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Diagram z przewijaniem w poziomie"><div id="plot" class="plot"></div></div>
+    <p class="chart-note">Szerokość pasma odpowiada liczbie przekazań. Każdy krok zwiększa licznik jednego połączenia o jeden. <span class="mobile">Przesuń wykres w poziomie, aby obejrzeć całą sieć.</span></p>
+    <dl class="metrics">
+      <div><dt>Węzły / połączenia</dt><dd id="size">—</dd></div>
+      <div><dt>Suma przekazań</dt><dd id="total">—</dd></div>
+      <div><dt>Ostatnie przekazanie</dt><dd id="last">—</dd></div>
+    </dl>
+  </section>
+  <details id="settings">
+    <summary>Edytuj topologię (JSON)</summary>
+    <div class="editor">
+      <p id="help">Każdy węzeł ma unikatowy <code>id</code>. Każde połączenie wskazuje dwa identyfikatory przez <code>source</code> i <code>target</code>. Opcjonalne <code>count</code> określa początkową liczbę przekazań.</p>
+      <label class="sr-only" for="json">Definicja topologii</label>
+      <textarea id="json" spellcheck="false" autocapitalize="off" aria-describedby="help error"></textarea>
+      <div class="editor-actions">
+        <button type="button" id="apply">Zastosuj definicję</button>
+        <p id="error" class="error" role="alert"></p>
+      </div>
+    </div>
+  </details>
+  <noscript><p>Do narysowania wykresu włącz JavaScript w przeglądarce.</p></noscript>
+</main>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  "use strict";
+  const byId = id => document.getElementById(id);
+  const message = byId("state");
+  if (typeof SankeyChart !== "function") {
+    message.textContent = "Nie udało się wczytać biblioteki. Umieść plik sankey.js obok przyklady.html i odśwież stronę.";
+    for (const id of ["play", "step", "restart", "apply", "topology"]) byId(id).disabled = true;
+    return;
+  }
+
+  const node = (id, label, role) => ({id, label, role});
+  const link = (source, target, count) => ({source, target, count});
+  const topologies = {
+    agents: {
+      nodes: [
+        node("INT", "Przyjęcie", "wejscie"), node("CTX", "Kontekst", "etap"),
+        node("EXT", "Ekstrakcja", "etap"), node("VAL", "Walidacja", "kontrola"),
+        node("HUM", "Ekspert", "czlowiek"), node("RES", "Wynik", "wyjscie")
+      ],
+      links: [link("INT","CTX",32), link("CTX","EXT",38), link("EXT","VAL",38),
+        link("VAL","CTX",6), link("VAL","HUM",4), link("HUM","RES",4), link("VAL","RES",28)]
+    },
+    orders: {
+      nodes: [
+        node("ORD","Zamówienie","wejscie"), node("MAG","Magazyn","etap"),
+        node("PRO","Produkcja","etap"), node("PAK","Pakowanie","kontrola"),
+        node("KUR","Kurier","wyjscie"), node("ODB","Odbiór osobisty","wyjscie")
+      ],
+      links: [link("ORD","MAG",14),link("ORD","PRO",6),link("MAG","PAK",14),
+        link("PRO","PAK",6),link("PAK","KUR",16),link("PAK","ODB",4)]
+    },
+    inspection: {
+      nodes: [
+        node("IN","Przyjęcie","wejscie"), node("LAB","Laboratorium","etap"),
+        node("INS","Inspekcja","kontrola"), node("OK","Akceptacja","wyjscie"),
+        node("REZ","Rezerwa","czlowiek")
+      ],
+      links: [link("IN","LAB",12),link("LAB","LAB",3),link("LAB","INS",14),
+        link("INS","LAB",2),link("INS","OK",12)]
+    }
+  };
+  // All definitions and all subsequent events use this same chart instance.
+  const chart = new SankeyChart(byId("plot"), {
+    width:940, height:330, colors:{wejscie:"#176b66", etap:"#4963a7", kontrola:"#a66621", wyjscie:"#3e7960", czlowiek:"#866395"}
+  });
+  const topologySelect = byId("topology");
+  const customKey = "custom";
+  let active, current, starts, outgoing, seed, timer = null;
+  const countFormat = new Intl.NumberFormat("pl-PL");
+
+  function random() {
+    seed = (Math.imul(1664525,seed) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  function choose(items) { return items[Math.floor(random()*items.length)]; }
+  function updateControls() {
+    const running = timer !== null;
+    const hasLinks = Boolean(active && active.links.length);
+    byId("play").textContent = running ? "Wstrzymaj" : "Uruchom";
+    byId("play").disabled = !hasLinks;
+    byId("step").disabled = running || !hasLinks;
+    message.textContent = !hasLinks ? "Sieć bez połączeń" : running ? "Symulacja w toku" : "Pauza";
+  }
+  function pause() { clearInterval(timer); timer = null; updateControls(); }
+  function renderTotal() { byId("total").textContent = countFormat.format(chart.getCounts().reduce((sum,e) => sum + e.count, 0)); }
+  function restoreWalk() {
+    current = null;
+    seed = 2470;
+    byId("last").textContent = "—";
+    renderTotal();
+    updateControls();
+  }
+  function load(topology, title) {
+    // The library validates all nodes and links before replacing the diagram.
+    chart.setTopology(topology);
+    const svgWidth = Number(byId("plot").querySelector("svg").getAttribute("width"));
+    byId("plot").style.minWidth = Math.max(760, Math.round(svgWidth * 0.88)) + "px";
+    pause();
+    active = topology;
+    const incoming = new Set(topology.links.map(edge => edge.target));
+    outgoing = new Map();
+    for (const edge of topology.links) {
+      if (!outgoing.has(edge.source)) outgoing.set(edge.source, []);
+      outgoing.get(edge.source).push(edge);
+    }
+    starts = [...outgoing.keys()].filter(id => !incoming.has(id));
+    if (starts.length === 0) starts = [...outgoing.keys()];
+    byId("chart-title").textContent = title;
+    byId("size").textContent = topology.nodes.length + " / " + topology.links.length;
+    byId("json").value = JSON.stringify(topology, null, 2);
+    byId("json").removeAttribute("aria-invalid");
+    byId("error").textContent = "";
+    restoreWalk();
+  }
+  function step() {
+    if (!active.links.length) return;
+    // Continue from the last destination. At a sink, a new task starts at an entry.
+    if (!outgoing.has(current)) current = choose(starts);
+    const edge = choose(outgoing.get(current));
+    chart.addFlow(edge.source, edge.target);
+    current = edge.target;
+    byId("last").textContent = edge.source + " → " + edge.target;
+    renderTotal();
+  }
+  function maybeStep() {
+    try { step(); }
+    catch (error) {
+      pause();
+      message.textContent = "Błąd aktualizacji. " + error.message;
+    }
+  }
+  topologySelect.addEventListener("change", () => {
+    load(topologies[topologySelect.value], topologySelect.selectedOptions[0].textContent);
+  });
+  byId("step").addEventListener("click", maybeStep);
+  byId("play").addEventListener("click", () => {
+    if (timer !== null) { pause(); return; }
+    timer = setInterval(maybeStep, 600);
+    updateControls();
+    maybeStep();
+  });
+  byId("restart").addEventListener("click", () => {
+    pause();
+    chart.setCounts(active.links.map(e => ({source:e.source, target:e.target, count:e.count ?? 0})));
+    restoreWalk();
+  });
+  byId("apply").addEventListener("click", () => {
+    try {
+      const data = JSON.parse(byId("json").value);
+      load(data, "Własna topologia");
+      topologies[customKey] = data;
+      if (![...topologySelect.options].some(option => option.value === customKey)) {
+        topologySelect.add(new Option("Własna topologia",customKey));
+      }
+      topologySelect.value = customKey;
+      byId("settings").open = false;
+      topologySelect.focus();
+    } catch (error) {
+      byId("json").setAttribute("aria-invalid","true");
+      byId("error").textContent = "Błąd definicji. " + error.message;
+    }
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && timer !== null) pause(); });
+  load(topologies.agents, topologySelect.selectedOptions[0].textContent);
+});
+</script>
+</body>
+</html>
