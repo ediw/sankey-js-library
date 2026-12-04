@@ -2,6 +2,8 @@
 
 Biblioteka w czystym JavaScripcie do rysowania w SVG przepływów między węzłami skierowanego grafu. Ten sam plik obsługuje wiele topologii i wiele niezależnych wykresów na jednej stronie. Przykład działa lokalnie po rozpakowaniu archiwum i otwarciu `przyklady.html` w aktualnej przeglądarce. Można w nim przełączać gotowe sieci albo wkleić własną definicję JSON.
 
+![Diagram Sankeya dla topologii „Analiza dokumentów”](./image.png)
+
 ## Pierwszy wykres
 
 Skopiuj `sankey.js` obok swojej strony. Kod inicjalizujący umieść po elemencie, w którym ma powstać wykres.
